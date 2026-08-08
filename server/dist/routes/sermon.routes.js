@@ -1,0 +1,12 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const sermon_controller_1 = require("../controllers/sermon.controller");
+const auth_middleware_1 = require("../middleware/auth.middleware");
+const router = (0, express_1.Router)();
+router.get("/", sermon_controller_1.getSermons);
+router.get("/:id", sermon_controller_1.getSermon);
+router.post("/", auth_middleware_1.protect, sermon_controller_1.createSermon);
+router.put("/:id", auth_middleware_1.protect, sermon_controller_1.updateSermon);
+router.delete("/:id", auth_middleware_1.protect, sermon_controller_1.deleteSermon);
+exports.default = router;
