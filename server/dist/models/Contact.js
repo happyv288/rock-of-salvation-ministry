@@ -38,22 +38,33 @@ const contactSchema = new mongoose_1.Schema({
     name: {
         type: String,
         required: true,
+        trim: true,
     },
     email: {
         type: String,
         required: true,
+        trim: true,
+        lowercase: true,
+    },
+    phone: {
+        type: String,
+        default: "",
+        trim: true,
     },
     subject: {
         type: String,
         required: true,
+        trim: true,
     },
     message: {
         type: String,
         required: true,
+        trim: true,
     },
-    read: {
-        type: Boolean,
-        default: false,
+    status: {
+        type: String,
+        enum: ["Unread", "Pending", "Replied"],
+        default: "Unread",
     },
 }, {
     timestamps: true,

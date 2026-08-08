@@ -34,16 +34,14 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = __importStar(require("mongoose"));
-const prayerSchema = new mongoose_1.Schema({
+const prayerRequestSchema = new mongoose_1.Schema({
     name: {
         type: String,
         required: true,
-        trim: true,
     },
     email: {
         type: String,
         required: true,
-        trim: true,
     },
     phone: {
         type: String,
@@ -53,11 +51,16 @@ const prayerSchema = new mongoose_1.Schema({
         type: String,
         required: true,
     },
-    prayed: {
+    anonymous: {
         type: Boolean,
         default: false,
+    },
+    status: {
+        type: String,
+        enum: ["Pending", "Praying", "Answered"],
+        default: "Pending",
     },
 }, {
     timestamps: true,
 });
-exports.default = mongoose_1.default.model("Prayer", prayerSchema);
+exports.default = mongoose_1.default.model("PrayerRequest", prayerRequestSchema);

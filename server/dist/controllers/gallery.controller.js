@@ -6,9 +6,16 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.deleteGallery = exports.updateGallery = exports.getGalleryItem = exports.getGallery = exports.createGallery = void 0;
 const Gallary_1 = __importDefault(require("../models/Gallary"));
 const asyncHandler_1 = __importDefault(require("../utils/asyncHandler"));
+const createNotification_1 = require("../utils/createNotification");
 // Create Gallery Item
 exports.createGallery = (0, asyncHandler_1.default)(async (req, res) => {
     const gallery = await Gallary_1.default.create(req.body);
+    await (0, createNotification_1.createNotification)({
+        title: "New Gallery Photo",
+        message: "A new photo has been added to the gallery.",
+        type: "Event", // or add a Gallery type if you prefer
+        link: "/admin/gallery",
+    });
     res.status(201).json(gallery);
 });
 // Get All Gallery Items

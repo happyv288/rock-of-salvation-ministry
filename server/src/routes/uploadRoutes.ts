@@ -47,10 +47,12 @@ router.post(
           },
           (error, result) => {
             if (error) {
+              console.error("CLOUDINARY IMAGE ERROR:", error);
               reject(error);
-            } else {
-              resolve(result);
+              return;
             }
+
+            resolve(result);
           },
         );
 
@@ -149,7 +151,7 @@ router.post(
       console.log("STARTING CLOUDINARY LARGE VIDEO UPLOAD...");
 
       const result: any = await new Promise((resolve, reject) => {
-        const uploadStream = cloudinary.uploader.upload_large(
+        cloudinary.uploader.upload_large(
           tempFilePath,
           {
             folder: "rock-of-salvation/sermons",
@@ -169,11 +171,6 @@ router.post(
             resolve(result);
           },
         );
-
-        uploadStream.on("error", (error: any) => {
-          console.error("CLOUDINARY STREAM ERROR:", error);
-          reject(error);
-        });
       });
 
       console.log("====================================");
@@ -194,11 +191,7 @@ router.post(
       }
 
       /* ---------------------------------------------
-         CREATE VIDEO THUMBNAIL
-         
-         This does NOT upload another file.
-         Cloudinary generates the image automatically
-         from the uploaded video.
+         Create video thumbnail
       --------------------------------------------- */
 
       const thumbnailUrl = cloudinary.url(result.public_id, {

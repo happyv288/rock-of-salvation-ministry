@@ -5,4 +5,6 @@ const dashboard_controller_1 = require("../controllers/dashboard.controller");
 const auth_middleware_1 = require("../middleware/auth.middleware");
 const router = (0, express_1.Router)();
 router.get("/", auth_middleware_1.protect, auth_middleware_1.adminOnly, dashboard_controller_1.getDashboardStats);
+router.get("/analytics", auth_middleware_1.protect, auth_middleware_1.adminOnly, dashboard_controller_1.getDashboardAnalytics);
+router.get("/recent-activities", auth_middleware_1.protect, auth_middleware_1.adminOnly, dashboard_controller_1.getRecentActivities);
 exports.default = router;

@@ -57,12 +57,19 @@ const sermonSchema = new mongoose_1.Schema({
         type: String,
         required: true,
     },
+    // YouTube video
     youtubeUrl: {
         type: String,
     },
+    // Direct uploaded video
+    videoUrl: {
+        type: String,
+    },
+    // Optional audio
     audioUrl: {
         type: String,
     },
+    // Optional thumbnail
     thumbnail: {
         type: String,
     },

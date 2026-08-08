@@ -11,4 +11,5 @@ router.get("/", auth_middleware_1.protect, contact_controller_1.getContacts);
 router.get("/:id", auth_middleware_1.protect, contact_controller_1.getContact);
 router.put("/:id/read", auth_middleware_1.protect, contact_controller_1.markAsRead);
 router.delete("/:id", auth_middleware_1.protect, contact_controller_1.deleteContact);
+router.patch("/:id/status", auth_middleware_1.protect, contact_controller_1.updateContactStatus);
 exports.default = router;

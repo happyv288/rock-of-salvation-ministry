@@ -40,9 +40,24 @@ const ministrySchema = new mongoose_1.Schema({
         required: true,
         trim: true,
     },
+    slug: {
+        type: String,
+        required: true,
+        unique: true,
+        lowercase: true,
+        trim: true,
+    },
+    shortDescription: {
+        type: String,
+        default: "",
+    },
     description: {
         type: String,
         required: true,
+    },
+    fullDescription: {
+        type: String,
+        default: "",
     },
     leader: {
         type: String,
@@ -56,7 +71,23 @@ const ministrySchema = new mongoose_1.Schema({
         type: String,
         required: true,
     },
+    location: {
+        type: String,
+        default: "",
+    },
     image: {
+        type: String,
+        default: "",
+    },
+    mission: {
+        type: String,
+        default: "",
+    },
+    vision: {
+        type: String,
+        default: "",
+    },
+    bibleVerse: {
         type: String,
         default: "",
     },

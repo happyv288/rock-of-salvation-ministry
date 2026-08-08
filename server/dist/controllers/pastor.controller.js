@@ -6,9 +6,15 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.deletePastor = exports.updatePastor = exports.getPastor = exports.createPastor = void 0;
 const Pastor_1 = __importDefault(require("../models/Pastor"));
 const asyncHandler_1 = __importDefault(require("../utils/asyncHandler"));
-// Create Pastor
+// Create or Update Pastor
 exports.createPastor = (0, asyncHandler_1.default)(async (req, res) => {
-    const pastor = await Pastor_1.default.create(req.body);
+    let pastor = await Pastor_1.default.findOne();
+    if (pastor) {
+        Object.assign(pastor, req.body);
+        await pastor.save();
+        return res.json(pastor);
+    }
+    pastor = await Pastor_1.default.create(req.body);
     res.status(201).json(pastor);
 });
 // Get Pastor
