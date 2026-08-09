@@ -1,12 +1,5 @@
 import { motion } from "framer-motion";
-import {
-  ArrowDown,
-  PlayCircle,
-  CalendarDays,
-  Users,
-  Church,
-  HandHeart,
-} from "lucide-react";
+import { ArrowDown, PlayCircle, CalendarDays } from "lucide-react";
 // import CountUp from "react-countup";
 import { Link } from "react-router-dom";
 import { images } from "../data/images";

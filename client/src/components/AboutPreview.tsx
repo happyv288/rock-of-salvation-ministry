@@ -75,7 +75,7 @@ const AboutPreview = () => {
             transition={{ duration: 0.7 }}
             className="grid gap-6 sm:grid-cols-2"
           >
-            {churchInfo.about.values.map((value, index) => (
+            {churchInfo.about.values.map((value, ) => (
               <motion.div
                 key={value}
                 whileHover={{

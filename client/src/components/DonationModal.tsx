@@ -8,6 +8,7 @@ import {
   initializeFlutterwave,
   createBankTransferDonation,
   createUSSDDonation,
+  type DonationPayload,
 } from "../services/giving.service";
 
 type Category = {
@@ -58,6 +59,16 @@ const DonationModal = ({ open, onClose, category }: Props) => {
   const [loading, setLoading] = useState(false);
   const [openBankTransfer, setOpenBankTransfer] = useState(false);
 
+  const donationPayload: DonationPayload = {
+    donor: form.donor,
+    email: form.email,
+    phone: form.phone,
+    amount: Number(form.amount),
+    category: category.title,
+    anonymous: form.anonymous,
+    method: form.method,
+  };
+
   const handleSubmit = async () => {
     try {
       setLoading(true);
@@ -68,19 +79,9 @@ const DonationModal = ({ open, onClose, category }: Props) => {
         return;
       }
 
-      const payload = {
-        donor: form.donor,
-        email: form.email,
-        phone: form.phone,
-        amount: Number(form.amount),
-        category: category.title,
-        anonymous: form.anonymous,
-        method: form.method,
-      };
-
       switch (form.method) {
         case "Paystack": {
-          const res = await initializePaystack(payload);
+          const res = await initializePaystack(donationPayload);
 
           if (res.success) {
             window.location.href = res.paymentUrl;
@@ -92,7 +93,7 @@ const DonationModal = ({ open, onClose, category }: Props) => {
         }
 
         case "Flutterwave": {
-          const res = await initializeFlutterwave(payload);
+          const res = await initializeFlutterwave(donationPayload);
 
           if (res.success && res.paymentUrl) {
             window.location.href = res.paymentUrl;
@@ -104,7 +105,7 @@ const DonationModal = ({ open, onClose, category }: Props) => {
         }
 
         case "Bank Transfer": {
-          await createBankTransferDonation(payload);
+          await createBankTransferDonation(donationPayload);
 
           setOpenBankTransfer(true);
 
@@ -112,7 +113,7 @@ const DonationModal = ({ open, onClose, category }: Props) => {
         }
 
         case "USSD": {
-          await createUSSDDonation(payload);
+          await createUSSDDonation(donationPayload);
 
           toast.success(
             "Donation recorded. Please complete your USSD payment.",
@@ -339,6 +340,7 @@ const DonationModal = ({ open, onClose, category }: Props) => {
             setOpenBankTransfer(false);
             onClose();
           }}
+          payload={donationPayload}
           bankName="Access Bank"
           accountName="Rock of Salvation Worldwide Ministry"
           accountNumber="0123456789"

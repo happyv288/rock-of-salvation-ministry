@@ -1,5 +1,3 @@
-import { BookOpen } from "lucide-react";
-
 export const navigation = [
   {
     name: "Home",
@@ -25,8 +23,7 @@ export const navigation = [
     name: "Events",
     path: "/events",
   },
-   { name: "Live", 
-    path: "/live" },
+  { name: "Live", path: "/live" },
   {
     name: "Gallery",
     path: "/gallery",

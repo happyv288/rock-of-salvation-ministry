@@ -81,8 +81,7 @@ const GiveCategory = () => {
       givingMethods.find((method) => method.title === "Bank Transfer") ??
       givingMethods.find((method) => method.title === "USSD");
 
-    const ussdMethod =
-      givingMethods.find((method) => method.title === "USSD") ?? bankMethod;
+    givingMethods.find((method) => method.title === "USSD") ?? bankMethod;
     return (
       <section className="py-40 text-center">
         <h1 className="text-4xl font-bold text-slate-900">
