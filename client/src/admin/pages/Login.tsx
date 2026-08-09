@@ -2,8 +2,9 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Lock, Mail, Eye, EyeOff } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 import toast from "react-hot-toast";
+
+import api from "../../api/axois";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -24,13 +25,10 @@ const Login = () => {
     const toastId = toast.loading("Signing in...");
 
     try {
-      const { data } = await axios.post(
-        "http://localhost:5000/api/auth/login",
-        {
-          email,
-          password,
-        },
-      );
+      const { data } = await api.post("/auth/login", {
+        email,
+        password,
+      });
 
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
@@ -40,6 +38,8 @@ const Login = () => {
 
       navigate("/admin/dashboard");
     } catch (err: any) {
+      console.error("LOGIN ERROR:", err);
+
       const message =
         err.response?.data?.message || "Invalid email or password.";
 
@@ -53,21 +53,28 @@ const Login = () => {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-8">
+    <main className="flex min-h-screen items-center justify-center bg-slate-100 p-6">
       <motion.div
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         className="w-full max-w-md rounded-3xl bg-white p-10 shadow-2xl"
       >
+        {/* Header */}
         <div className="mb-8 text-center">
-          <h1 className="text-4xl font-bold text-slate-900">Admin Login</h1>
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-100">
+            <Lock className="text-blue-700" size={30} />
+          </div>
+
+          <h1 className="text-3xl font-bold text-slate-900">Admin Login</h1>
 
           <p className="mt-3 text-slate-600">
             Rock of Salvation Worldwide Ministry
           </p>
         </div>
+
         <form onSubmit={handleLogin} className="space-y-6">
+          {/* Email */}
           <div>
             <label className="mb-2 block font-medium">Email</label>
 
@@ -85,6 +92,7 @@ const Login = () => {
             </div>
           </div>
 
+          {/* Password */}
           <div>
             <label className="mb-2 block font-medium">Password</label>
 
@@ -103,6 +111,7 @@ const Login = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
+                className="p-1"
               >
                 {showPassword ? (
                   <EyeOff size={20} className="text-slate-500" />
@@ -124,8 +133,10 @@ const Login = () => {
             </div>
           </div>
 
+          {/* Error */}
           {error && <p className="text-center text-sm text-red-600">{error}</p>}
 
+          {/* Login Button */}
           <button
             type="submit"
             disabled={loading}
