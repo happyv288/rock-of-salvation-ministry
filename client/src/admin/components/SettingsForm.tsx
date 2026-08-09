@@ -56,6 +56,12 @@ const SettingsForm: React.FC = () => {
 
     // Service Schedule
     sundayService: "",
+    mondayService: "",
+    wednesdayService: "",
+    thursdayService: "",
+    fridayService: "",
+    victoryNight: "",
+
     midweekService: "",
     prayerMeeting: "",
     bibleStudy: "",
@@ -65,10 +71,15 @@ const SettingsForm: React.FC = () => {
     givingPhone: "",
 
     // Livestream
+    livestreamLive: false,
+    livestreamTitle: "Join Our Live Broadcast",
     livestreamYoutube: "",
+    livestreamYoutubeChannel: "",
     livestreamFacebook: "",
     livestreamZoom: "",
-
+    livestreamServiceTime: "Sundays • 8:00 AM",
+    livestreamDescription:
+      "Worship with us from anywhere in the world. Experience powerful praise, inspiring messages, and heartfelt prayer live.",
     // SEO
     seoTitle: "",
     seoDescription: "",
@@ -78,109 +89,103 @@ const SettingsForm: React.FC = () => {
     footerText: "",
   });
 
-const [loading, setLoading] = useState(true);
-const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
-useEffect(() => {
-  loadSettings();
-}, []);
+  useEffect(() => {
+    loadSettings();
+  }, []);
 
-const loadSettings = async () => {
-  try {
-    const data = await getSettings();
-    setSettings(data);
-  } catch (error) {
-    console.error("Failed to load settings:", error);
-    toast.error("Failed to load settings.");
-  } finally {
-    setLoading(false);
-  }
-};
+  const loadSettings = async () => {
+    try {
+      const data = await getSettings();
+      setSettings(data);
+    } catch (error) {
+      console.error("Failed to load settings:", error);
+      toast.error("Failed to load settings.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-const handleLogoUpload = async (
-  e: React.ChangeEvent<HTMLInputElement>
-) => {
-  const file = e.target.files?.[0];
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
 
-  if (!file) return;
+    if (!file) return;
 
-  try {
-    console.log("Uploading logo...", file);
+    try {
+      console.log("Uploading logo...", file);
 
-    const logoUrl = await uploadImage(file);
+      const logoUrl = await uploadImage(file);
 
-    console.log("Cloudinary URL:", logoUrl);
+      console.log("Cloudinary URL:", logoUrl);
+
+      setSettings((prev) => ({
+        ...prev,
+        logo: logoUrl,
+      }));
+
+      toast.success("Logo uploaded. Click 'Save Changes' to publish.");
+    } catch (error) {
+      console.error("Logo upload failed:", error);
+
+      toast.error("Failed to upload logo.");
+    }
+  };
+
+  const handleHeroUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    try {
+      console.log("Uploading hero...", file);
+
+      const heroUrl = await uploadImage(file);
+
+      console.log("Cloudinary URL:", heroUrl);
+
+      setSettings((prev) => ({
+        ...prev,
+        heroImage: heroUrl,
+      }));
+
+      toast.success("Hero image uploaded. Click 'Save Changes' to publish.");
+    } catch (error) {
+      console.error("Hero upload failed:", error);
+
+      toast.error("Failed to upload hero image.");
+    }
+  };
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
+    const { name, value } = e.target;
 
     setSettings((prev) => ({
       ...prev,
-      logo: logoUrl,
+      [name]: value,
     }));
+  };
 
-    toast.success("Logo uploaded. Click 'Save Changes' to publish.");
-  } catch (error) {
-    console.error("Logo upload failed:", error);
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
 
-    toast.error("Failed to upload logo.");
-  }
-};
+    try {
+      setSaving(true);
 
-const handleHeroUpload = async (
-  e: React.ChangeEvent<HTMLInputElement>
-) => {
-  const file = e.target.files?.[0];
+      await updateSettings(settings);
 
-  if (!file) return;
+      toast.success("Settings saved successfully!");
+    } catch (error) {
+      console.error("Failed to save settings:", error);
 
-  try {
-    console.log("Uploading hero...", file);
-
-    const heroUrl = await uploadImage(file);
-
-    console.log("Cloudinary URL:", heroUrl);
-
-    setSettings((prev) => ({
-      ...prev,
-      heroImage: heroUrl,
-    }));
-
-    toast.success("Hero image uploaded. Click 'Save Changes' to publish.");
-  } catch (error) {
-    console.error("Hero upload failed:", error);
-
-    toast.error("Failed to upload hero image.");
-  }
-};
-
-const handleChange = (
-  e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-) => {
-  const { name, value } = e.target;
-
-  setSettings((prev) => ({
-    ...prev,
-    [name]: value,
-  }));
-};
-
-const handleSubmit = async (
-  e: React.FormEvent<HTMLFormElement>
-) => {
-  e.preventDefault();
-
-  try {
-    setSaving(true);
-
-    await updateSettings(settings);
-
-    toast.success("Settings saved successfully!");
-  } catch (error) {
-    console.error("Failed to save settings:", error);
-
-    toast.error("Failed to save settings.");
-  } finally {
-    setSaving(false);
-  }
-};
+      toast.error("Failed to save settings.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -343,44 +348,58 @@ const handleSubmit = async (
 
       {/* Statistics */}
       <section className="rounded-2xl bg-white p-6 shadow">
-        <h2 className="mb-6 text-2xl font-bold">Statistics</h2>
-
         <div className="grid gap-6 md:grid-cols-2">
-          <input
-            type="number"
-            name="yearsOfMinistry"
-            placeholder="Years of Ministry"
-            value={settings.yearsOfMinistry ?? 0}
-            onChange={handleChange}
-            className="rounded-xl border p-4"
-          />
+          <div>
+            <label className="mb-2 block font-medium text-slate-700">
+              Years of Ministry
+            </label>
+            <input
+              type="number"
+              name="yearsOfMinistry"
+              value={settings.yearsOfMinistry ?? 0}
+              onChange={handleChange}
+              className="w-full rounded-xl border p-4"
+            />
+          </div>
 
-          <input
-            type="number"
-            name="weeklyServices"
-            placeholder="Weekly Services"
-            value={settings.weeklyServices ?? 0}
-            onChange={handleChange}
-            className="rounded-xl border p-4"
-          />
+          <div>
+            <label className="mb-2 block font-medium text-slate-700">
+              Weekly Services
+            </label>
+            <input
+              type="number"
+              name="weeklyServices"
+              value={settings.weeklyServices ?? 0}
+              onChange={handleChange}
+              className="w-full rounded-xl border p-4"
+            />
+          </div>
 
-          <input
-            type="number"
-            name="totalMinistries"
-            placeholder="Total Ministries"
-            value={settings.totalMinistries ?? 0}
-            onChange={handleChange}
-            className="rounded-xl border p-4"
-          />
+          <div>
+            <label className="mb-2 block font-medium text-slate-700">
+              Total Ministries
+            </label>
+            <input
+              type="number"
+              name="totalMinistries"
+              value={settings.totalMinistries ?? 0}
+              onChange={handleChange}
+              className="w-full rounded-xl border p-4"
+            />
+          </div>
 
-          <input
-            type="number"
-            name="livesImpacted"
-            placeholder="Lives Impacted"
-            value={settings.livesImpacted ?? 0}
-            onChange={handleChange}
-            className="rounded-xl border p-4"
-          />
+          <div>
+            <label className="mb-2 block font-medium text-slate-700">
+              Lives Impacted
+            </label>
+            <input
+              type="number"
+              name="livesImpacted"
+              value={settings.livesImpacted ?? 0}
+              onChange={handleChange}
+              className="w-full rounded-xl border p-4"
+            />
+          </div>
         </div>
       </section>
 
@@ -514,74 +533,341 @@ const handleSubmit = async (
           />
         </div>
       </section>
-
       {/* Service Schedule */}
       <section className="rounded-2xl bg-white p-6 shadow">
-        <h2 className="mb-6 text-2xl font-bold">Service Schedule</h2>
+        <div className="mb-6">
+          <h2 className="text-2xl font-bold text-slate-900">
+            Service Schedule
+          </h2>
+
+          <p className="mt-1 text-sm text-slate-500">
+            Manage the weekly worship and prayer schedule displayed on the
+            website.
+          </p>
+        </div>
 
         <div className="grid gap-6 md:grid-cols-2">
-          <input
-            placeholder="Sunday Service"
-            name="sundayService"
-            value={settings.sundayService ?? ""}
-            onChange={handleChange}
-            className="rounded-xl border p-4"
-          />
+          {/* Sunday */}
+          <div>
+            <label className="mb-2 block font-semibold">
+              Sunday Worship Service
+            </label>
 
-          <input
-            placeholder="Midweek Service"
-            name="midweekService"
-            value={settings.midweekService ?? ""}
-            onChange={handleChange}
-            className="rounded-xl border p-4"
-          />
+            <input
+              name="sundayService"
+              value={settings.sundayService ?? ""}
+              onChange={handleChange}
+              placeholder="7:00 AM - 11:00 AM"
+              className="w-full rounded-xl border p-4"
+            />
+          </div>
 
-          <input
-            placeholder="Prayer Meeting"
-            name="prayerMeeting"
-            value={settings.prayerMeeting ?? ""}
-            onChange={handleChange}
-            className="rounded-xl border p-4"
-          />
+          {/* Monday */}
+          <div>
+            <label className="mb-2 block font-semibold">Monday Service</label>
 
-          <input
-            placeholder="Bible Study"
-            name="bibleStudy"
-            value={settings.bibleStudy ?? ""}
-            onChange={handleChange}
-            className="rounded-xl border p-4"
-          />
+            <input
+              name="mondayService"
+              value={settings.mondayService ?? ""}
+              onChange={handleChange}
+              placeholder="7:00 AM"
+              className="w-full rounded-xl border p-4"
+            />
+          </div>
+
+          {/* Wednesday */}
+          <div>
+            <label className="mb-2 block font-semibold">
+              Wednesday Service
+            </label>
+
+            <input
+              name="wednesdayService"
+              value={settings.wednesdayService ?? ""}
+              onChange={handleChange}
+              placeholder="8:00 AM - 11:00 AM"
+              className="w-full rounded-xl border p-4"
+            />
+          </div>
+
+          {/* Thursday */}
+          <div>
+            <label className="mb-2 block font-semibold">
+              Thursday Bible Study
+            </label>
+
+            <input
+              name="thursdayService"
+              value={settings.thursdayService ?? ""}
+              onChange={handleChange}
+              placeholder="6:00 PM"
+              className="w-full rounded-xl border p-4"
+            />
+          </div>
+
+          {/* Friday */}
+          <div>
+            <label className="mb-2 block font-semibold">
+              Friday Prayer Meeting
+            </label>
+
+            <input
+              name="fridayService"
+              value={settings.fridayService ?? ""}
+              onChange={handleChange}
+              placeholder="8:00 PM"
+              className="w-full rounded-xl border p-4"
+            />
+          </div>
+
+          {/* Victory Night */}
+          <div>
+            <label className="mb-2 block font-semibold">Victory Night</label>
+
+            <input
+              name="victoryNight"
+              value={settings.victoryNight ?? ""}
+              onChange={handleChange}
+              placeholder="11:00 PM - 5:00 AM"
+              className="w-full rounded-xl border p-4"
+            />
+          </div>
+
+          {/* Existing fields */}
+          <div>
+            <label className="mb-2 block font-semibold">Midweek Service</label>
+
+            <input
+              name="midweekService"
+              value={settings.midweekService ?? ""}
+              onChange={handleChange}
+              placeholder="Wednesday • 8:00 AM"
+              className="w-full rounded-xl border p-4"
+            />
+          </div>
+
+          <div>
+            <label className="mb-2 block font-semibold">Prayer Meeting</label>
+
+            <input
+              name="prayerMeeting"
+              value={settings.prayerMeeting ?? ""}
+              onChange={handleChange}
+              placeholder="Friday • 8:00 PM"
+              className="w-full rounded-xl border p-4"
+            />
+          </div>
+
+          <div>
+            <label className="mb-2 block font-semibold">Bible Study</label>
+
+            <input
+              name="bibleStudy"
+              value={settings.bibleStudy ?? ""}
+              onChange={handleChange}
+              placeholder="Thursday • 6:00 PM"
+              className="w-full rounded-xl border p-4"
+            />
+          </div>
         </div>
       </section>
-
-      {/* Livestream */}
+      {/* Livestream Settings */}
       <section className="rounded-2xl bg-white p-6 shadow">
-        <h2 className="mb-6 text-2xl font-bold">Livestream Links</h2>
+        <div className="mb-6">
+          <h2 className="text-2xl font-bold text-slate-900">
+            Livestream Settings
+          </h2>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          <input
-            placeholder="YouTube Live"
-            name="livestreamYoutube"
-            value={settings.livestreamYoutube ?? ""}
-            onChange={handleChange}
-            className="rounded-xl border p-4"
-          />
+          <p className="mt-1 text-sm text-slate-500">
+            Control the live broadcast displayed on the church website.
+          </p>
+        </div>
 
-          <input
-            placeholder="Facebook Live"
-            name="livestreamFacebook"
-            value={settings.livestreamFacebook ?? ""}
-            onChange={handleChange}
-            className="rounded-xl border p-4"
-          />
+        <div className="space-y-6">
+          {/* Live Status */}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 className="font-semibold text-slate-900">
+                  Broadcast Status
+                </h3>
 
-          <input
-            placeholder="Zoom Link"
-            name="livestreamZoom"
-            value={settings.livestreamZoom ?? ""}
-            onChange={handleChange}
-            className="rounded-xl border p-4 md:col-span-2"
-          />
+                <p className="mt-1 text-sm text-slate-500">
+                  Turn this on when the church is currently broadcasting.
+                </p>
+              </div>
+
+              <label className="flex cursor-pointer items-center gap-3">
+                <input
+                  type="checkbox"
+                  name="livestreamLive"
+                  checked={Boolean(settings.livestreamLive)}
+                  onChange={(e) =>
+                    setSettings((prev) => ({
+                      ...prev,
+                      livestreamLive: e.target.checked,
+                    }))
+                  }
+                  className="h-5 w-5 rounded border-slate-300 text-blue-700 focus:ring-blue-600"
+                />
+
+                <span
+                  className={`font-semibold ${
+                    settings.livestreamLive ? "text-red-600" : "text-slate-500"
+                  }`}
+                >
+                  {settings.livestreamLive ? "🔴 LIVE" : "OFFLINE"}
+                </span>
+              </label>
+            </div>
+          </div>
+
+          {/* Live Title */}
+          <div>
+            <label
+              htmlFor="livestreamTitle"
+              className="mb-2 block font-medium text-slate-900"
+            >
+              Live Broadcast Title
+            </label>
+
+            <input
+              id="livestreamTitle"
+              name="livestreamTitle"
+              value={settings.livestreamTitle ?? ""}
+              onChange={handleChange}
+              placeholder="Join Our Live Broadcast"
+              className="w-full rounded-xl border border-slate-300 p-4 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          {/* Description */}
+          <div>
+            <label
+              htmlFor="livestreamDescription"
+              className="mb-2 block font-medium text-slate-900"
+            >
+              Live Broadcast Description
+            </label>
+
+            <textarea
+              id="livestreamDescription"
+              name="livestreamDescription"
+              rows={4}
+              value={settings.livestreamDescription ?? ""}
+              onChange={handleChange}
+              placeholder="Worship with us from anywhere in the world..."
+              className="w-full rounded-xl border border-slate-300 p-4 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          {/* Service Time */}
+          <div>
+            <label
+              htmlFor="livestreamServiceTime"
+              className="mb-2 block font-medium text-slate-900"
+            >
+              Livestream Service Time
+            </label>
+
+            <input
+              id="livestreamServiceTime"
+              name="livestreamServiceTime"
+              value={settings.livestreamServiceTime ?? ""}
+              onChange={handleChange}
+              placeholder="Sundays • 8:00 AM"
+              className="w-full rounded-xl border border-slate-300 p-4 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          {/* YouTube Live */}
+          <div>
+            <label
+              htmlFor="livestreamYoutube"
+              className="mb-2 block font-medium text-slate-900"
+            >
+              YouTube Live Video URL
+            </label>
+
+            <input
+              id="livestreamYoutube"
+              name="livestreamYoutube"
+              type="url"
+              value={settings.livestreamYoutube ?? ""}
+              onChange={handleChange}
+              placeholder="https://www.youtube.com/watch?v=..."
+              className="w-full rounded-xl border border-slate-300 p-4 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+            />
+
+            <p className="mt-2 text-xs text-slate-500">
+              Enter the YouTube video/live URL that should appear in the
+              embedded player.
+            </p>
+          </div>
+
+          {/* YouTube Channel */}
+          <div>
+            <label
+              htmlFor="livestreamYoutubeChannel"
+              className="mb-2 block font-medium text-slate-900"
+            >
+              YouTube Channel URL
+            </label>
+
+            <input
+              id="livestreamYoutubeChannel"
+              name="livestreamYoutubeChannel"
+              type="url"
+              value={settings.livestreamYoutubeChannel ?? ""}
+              onChange={handleChange}
+              placeholder="https://www.youtube.com/@YourChurch"
+              className="w-full rounded-xl border border-slate-300 p-4 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+            />
+
+            <p className="mt-2 text-xs text-slate-500">
+              Used by the "Watch on YouTube" button.
+            </p>
+          </div>
+
+          {/* Facebook */}
+          <div>
+            <label
+              htmlFor="livestreamFacebook"
+              className="mb-2 block font-medium text-slate-900"
+            >
+              Facebook Page / Live URL
+            </label>
+
+            <input
+              id="livestreamFacebook"
+              name="livestreamFacebook"
+              type="url"
+              value={settings.livestreamFacebook ?? ""}
+              onChange={handleChange}
+              placeholder="https://www.facebook.com/YourChurch"
+              className="w-full rounded-xl border border-slate-300 p-4 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          {/* Zoom */}
+          <div>
+            <label
+              htmlFor="livestreamZoom"
+              className="mb-2 block font-medium text-slate-900"
+            >
+              Zoom Meeting URL
+            </label>
+
+            <input
+              id="livestreamZoom"
+              name="livestreamZoom"
+              type="url"
+              value={settings.livestreamZoom ?? ""}
+              onChange={handleChange}
+              placeholder="https://zoom.us/..."
+              className="w-full rounded-xl border border-slate-300 p-4 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
         </div>
       </section>
 

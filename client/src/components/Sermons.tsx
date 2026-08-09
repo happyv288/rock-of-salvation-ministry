@@ -14,30 +14,6 @@ const getVideoThumbnail = (videoUrl?: string) => {
   if (!videoUrl) return "";
 
   try {
-    /*
-     * Cloudinary video URL:
-     *
-     * https://res.cloudinary.com/cloud/video/upload/...
-     *
-     * We change:
-     *
-     * /video/upload/
-     *
-     * to:
-     *
-     * /video/upload/so_2/
-     *
-     * and change:
-     *
-     * .mp4
-     *
-     * to:
-     *
-     * .jpg
-     *
-     * so Cloudinary returns a frame from the video.
-     */
-
     if (videoUrl.includes("/video/upload/")) {
       return videoUrl
         .replace("/video/upload/", "/video/upload/so_2/")
@@ -51,6 +27,44 @@ const getVideoThumbnail = (videoUrl?: string) => {
   }
 };
 
+/* =========================================================
+   NORMALIZE API RESPONSE
+========================================================= */
+
+const extractSermons = (response: unknown): Sermon[] => {
+  // Direct array
+  if (Array.isArray(response)) {
+    return response as Sermon[];
+  }
+
+  // Object response
+  if (response && typeof response === "object") {
+    const data = response as {
+      sermons?: unknown;
+      data?: unknown;
+      results?: unknown;
+    };
+
+    if (Array.isArray(data.sermons)) {
+      return data.sermons as Sermon[];
+    }
+
+    if (Array.isArray(data.data)) {
+      return data.data as Sermon[];
+    }
+
+    if (Array.isArray(data.results)) {
+      return data.results as Sermon[];
+    }
+  }
+
+  return [];
+};
+
+/* =========================================================
+   COMPONENT
+========================================================= */
+
 const Sermons = () => {
   const [sermons, setSermons] = useState<Sermon[]>([]);
   const [loading, setLoading] = useState(true);
@@ -62,14 +76,23 @@ const Sermons = () => {
   useEffect(() => {
     const fetchSermons = async () => {
       try {
-        const data = await getSermons();
+        const response = await getSermons();
+
+        console.log("Sermons API response:", response);
+
+        const sermonList = extractSermons(response);
 
         // Keep only featured sermons
-        const featured = data.filter((sermon) => sermon.featured);
+        const featured = sermonList.filter(
+          (sermon) => sermon.featured === true
+        );
 
         setSermons(featured);
       } catch (error) {
         console.error("Failed to fetch sermons:", error);
+
+        // Prevent page crash
+        setSermons([]);
       } finally {
         setLoading(false);
       }
@@ -84,9 +107,11 @@ const Sermons = () => {
 
   if (loading) {
     return (
-      <section className="bg-slate-50 py-16">
-        <div className="mx-auto max-w-7xl px-4">
-          <h2 className="text-center text-3xl font-bold">Latest Sermons</h2>
+      <section className="bg-slate-50 py-16 sm:py-20 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-center text-3xl font-bold text-slate-900">
+            Latest Sermons
+          </h2>
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {[1, 2, 3].map((item) => (
@@ -108,9 +133,8 @@ const Sermons = () => {
   return (
     <section className="bg-slate-50 py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* =====================================================
-            HEADER
-        ===================================================== */}
+
+        {/* HEADER */}
 
         <div className="mb-12 text-center">
           <span className="text-xs font-semibold uppercase tracking-[0.3em] text-blue-700">
@@ -127,9 +151,7 @@ const Sermons = () => {
           </p>
         </div>
 
-        {/* =====================================================
-            NO SERMONS
-        ===================================================== */}
+        {/* NO SERMONS */}
 
         {sermons.length === 0 ? (
           <div className="rounded-2xl bg-white p-10 text-center shadow">
@@ -138,20 +160,19 @@ const Sermons = () => {
             </p>
           </div>
         ) : (
+          /* SERMON GRID */
+
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {sermons.map((sermon, index) => {
-              /*
-               * Generate thumbnail from Cloudinary video
-               */
               const videoThumbnail = getVideoThumbnail(sermon.videoUrl);
 
               /*
-               * Priority:
+               * Thumbnail priority:
                *
-               * 1. Manually uploaded sermon image
+               * 1. Uploaded sermon image
                * 2. Cloudinary video thumbnail
                * 3. YouTube fallback
-               * 4. Default sermon placeholder
+               * 4. Default placeholder
                */
 
               const thumbnail = sermon.image || videoThumbnail || "";
@@ -168,14 +189,12 @@ const Sermons = () => {
                     to={`/sermons/${sermon._id}`}
                     className="group block overflow-hidden rounded-2xl bg-white shadow-lg transition hover:-translate-y-2 hover:shadow-2xl"
                   >
-                    {/* =================================================
-                        VIDEO / IMAGE PREVIEW
-                    ================================================= */}
+
+                    {/* VIDEO / IMAGE PREVIEW */}
 
                     <div className="relative h-60 overflow-hidden bg-slate-800">
-                      {/* =================================================
-                          IMAGE / VIDEO THUMBNAIL
-                      ================================================= */}
+
+                      {/* IMAGE */}
 
                       {thumbnail ? (
                         <img
@@ -184,25 +203,22 @@ const Sermons = () => {
                           className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
                           loading="lazy"
                           onError={(event) => {
-                            /*
-                             * If Cloudinary thumbnail fails,
-                             * hide the broken image.
-                             */
                             event.currentTarget.style.display = "none";
                           }}
                         />
                       ) : sermon.youtubeUrl ? (
-                        /* ===============================================
-                           YOUTUBE FALLBACK
-                        =============================================== */
+
+                        /* YOUTUBE FALLBACK */
 
                         <div className="flex h-full w-full items-center justify-center bg-slate-900">
-                          <FaYoutube size={80} className="text-red-600" />
+                          <FaYoutube
+                            size={80}
+                            className="text-red-600"
+                          />
                         </div>
                       ) : (
-                        /* ===============================================
-                           DEFAULT FALLBACK
-                        =============================================== */
+
+                        /* DEFAULT FALLBACK */
 
                         <div className="flex h-full w-full items-center justify-center bg-slate-400">
                           <span className="text-6xl font-bold text-slate-600">
@@ -211,9 +227,7 @@ const Sermons = () => {
                         </div>
                       )}
 
-                      {/* =================================================
-                          DARK OVERLAY
-                      ================================================= */}
+                      {/* DARK OVERLAY */}
 
                       <div className="absolute inset-0 flex items-center justify-center bg-black/25 transition duration-300 group-hover:bg-black/45">
                         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm transition duration-300 group-hover:scale-110">
@@ -221,9 +235,7 @@ const Sermons = () => {
                         </div>
                       </div>
 
-                      {/* =================================================
-                          DIRECT VIDEO BADGE
-                      ================================================= */}
+                      {/* VIDEO BADGE */}
 
                       {sermon.videoUrl && (
                         <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-green-600 px-3 py-1.5 text-xs font-semibold text-white shadow-lg">
@@ -232,9 +244,7 @@ const Sermons = () => {
                         </div>
                       )}
 
-                      {/* =================================================
-                          YOUTUBE BADGE
-                      ================================================= */}
+                      {/* YOUTUBE BADGE */}
 
                       {!sermon.videoUrl && sermon.youtubeUrl && (
                         <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-red-600 px-3 py-1.5 text-xs font-semibold text-white shadow-lg">
@@ -244,38 +254,43 @@ const Sermons = () => {
                       )}
                     </div>
 
-                    {/* =================================================
-                        SERMON INFORMATION
-                    ================================================= */}
+                    {/* SERMON INFORMATION */}
 
                     <div className="p-6">
-                      {/* Scripture */}
 
-                      <p className="text-sm font-semibold text-blue-700">
-                        {sermon.scripture}
-                      </p>
+                      {/* SCRIPTURE */}
 
-                      {/* Title */}
+                      {sermon.scripture && (
+                        <p className="text-sm font-semibold text-blue-700">
+                          {sermon.scripture}
+                        </p>
+                      )}
+
+                      {/* TITLE */}
 
                       <h3 className="mt-2 text-2xl font-bold text-slate-900">
                         {sermon.title}
                       </h3>
 
-                      {/* Speaker */}
+                      {/* SPEAKER */}
 
-                      <p className="mt-3 text-slate-600">{sermon.speaker}</p>
+                      {sermon.speaker && (
+                        <p className="mt-3 text-slate-600">
+                          {sermon.speaker}
+                        </p>
+                      )}
 
-                      {/* Date */}
+                      {/* DATE */}
 
-                      <p className="mt-2 text-sm text-slate-500">
-                        {sermon.sermonDate
-                          ? new Date(sermon.sermonDate).toLocaleDateString()
-                          : ""}
-                      </p>
+                      {sermon.sermonDate && (
+                        <p className="mt-2 text-sm text-slate-500">
+                          {new Date(
+                            sermon.sermonDate
+                          ).toLocaleDateString()}
+                        </p>
+                      )}
 
-                      {/* =================================================
-                          WATCH LINK
-                      ================================================= */}
+                      {/* WATCH LINK */}
 
                       <div className="mt-5 flex items-center gap-2 text-sm font-semibold text-blue-700">
                         <PlayCircle size={18} />

@@ -7,83 +7,142 @@ import {
   Music2,
   Sparkles,
 } from "lucide-react";
-import { FaFacebookF } from "react-icons/fa";
+import { FaFacebook, FaYoutube } from "react-icons/fa";
 import { useSettings } from "../context/SettingsContext";
+
+type Service = {
+  day: string;
+  title: string;
+  time: string;
+  location: string;
+  stream: boolean;
+  facebook: boolean;
+  youtube: boolean;
+  tiktok: boolean;
+  highlight: boolean;
+};
 
 const LiveSchedule = () => {
   const { settings } = useSettings();
 
-  const services = [
+  /*
+   * All service times now come from the Admin Settings.
+   */
+  const services: Service[] = [
     {
       day: "Sunday",
       title: "Sunday Worship Service",
-      time: "7:00 AM - 11:00 AM",
+      time: settings?.sundayService || "7:00 AM - 11:00 AM",
       location: "Church Auditorium",
       stream: true,
-      facebook: true,
+      facebook: Boolean(settings?.facebook),
+      youtube: Boolean(settings?.youtube),
       tiktok: false,
       highlight: true,
     },
+
     {
       day: "Monday",
       title: "Morning Prayer",
-      time: "7:00 AM",
+      time: settings?.mondayService || "7:00 AM",
       location: "Facebook Live",
       stream: true,
-      facebook: true,
+      facebook: Boolean(settings?.facebook),
+      youtube: false,
       tiktok: false,
       highlight: false,
     },
+
     {
       day: "Wednesday",
       title: "Divine Encounter",
-      time: "8:00 AM - 11:00 AM",
+      time: settings?.wednesdayService || "8:00 AM - 11:00 AM",
       location: "Church Auditorium",
       stream: false,
       facebook: false,
+      youtube: false,
       tiktok: false,
       highlight: false,
     },
+
     {
       day: "Thursday",
       title: "Bible Study",
-      time: "6:00 PM",
+      time: settings?.thursdayService || "6:00 PM",
       location: "Church Auditorium",
       stream: false,
       facebook: false,
+      youtube: false,
       tiktok: false,
       highlight: false,
     },
+
     {
       day: "Friday",
       title: "Prophetic Prayer Meeting",
-      time: "8:00 PM",
+      time: settings?.fridayService || "8:00 PM",
       location: "TikTok Live",
       stream: true,
       facebook: false,
-      tiktok: true,
+      youtube: false,
+      tiktok: Boolean(settings?.tiktok),
       highlight: false,
     },
+
     {
       day: "Last Friday",
       title: "Victory Night",
-      time: "11:00 PM - 5:00 AM",
+      time: settings?.victoryNight || "11:00 PM - 5:00 AM",
       location: "Church Auditorium",
       stream: false,
       facebook: false,
+      youtube: false,
       tiktok: false,
       highlight: true,
     },
   ];
 
+  /*
+   * Share the schedule.
+   */
+  const handleShare = async () => {
+    const shareData = {
+      title: settings?.churchName || "Rock of Salvation Worldwide Ministry",
+
+      text: `Join us for worship at ${
+        settings?.churchName || "Rock of Salvation Worldwide Ministry"
+      }. Check out our weekly worship schedule.`,
+
+      url: window.location.href,
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(
+          `${shareData.text}\n${shareData.url}`,
+        );
+
+        alert("Schedule link copied to clipboard!");
+      }
+    } catch (error) {
+      // User cancelled the share dialog.
+      console.log("Share cancelled:", error);
+    }
+  };
+
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 py-24">
-      <div className="absolute left-0 top-0 h-72 w-72 rounded-full bg-blue-600/20 blur-3xl" />
-      <div className="absolute right-0 bottom-0 h-96 w-96 rounded-full bg-indigo-500/20 blur-3xl" />
+    <section className="relative overflow-hidden bg-slate-950 py-24">
+      {/* Background decoration */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -left-40 top-20 h-96 w-96 rounded-full bg-blue-700/20 blur-3xl" />
+
+        <div className="absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-indigo-700/20 blur-3xl" />
+      </div>
 
       <div className="relative mx-auto max-w-7xl px-6 lg:px-8">
         {/* Header */}
-
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -92,7 +151,8 @@ const LiveSchedule = () => {
         >
           <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/20 px-5 py-2 text-blue-200">
             <Sparkles size={18} />
-            Weekly Worship Schedule
+
+            <span>Weekly Worship Schedule</span>
           </div>
 
           <h2 className="mt-8 text-4xl font-black text-white md:text-6xl">
@@ -106,11 +166,10 @@ const LiveSchedule = () => {
         </motion.div>
 
         {/* Schedule Grid */}
-
         <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
           {services.map((service, index) => (
             <motion.div
-              key={service.day}
+              key={`${service.day}-${service.title}`}
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -122,7 +181,8 @@ const LiveSchedule = () => {
                   : "border-white/10 bg-white/10 text-white backdrop-blur-xl"
               }`}
             >
-              <div className="flex items-center justify-between">
+              {/* Day + Live Status */}
+              <div className="flex items-center justify-between gap-3">
                 <span
                   className={`rounded-full px-4 py-1 text-xs font-bold uppercase tracking-wider ${
                     service.highlight
@@ -135,59 +195,118 @@ const LiveSchedule = () => {
 
                 {service.stream && (
                   <div className="flex items-center gap-2 rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white">
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
                     <Wifi size={14} />
                     LIVE
                   </div>
                 )}
               </div>
 
+              {/* Title */}
               <h3 className="mt-6 text-2xl font-bold">{service.title}</h3>
 
+              {/* Details */}
               <div className="mt-6 space-y-4">
-                <div className="flex items-center gap-3">
+                {/* Time */}
+                <div className="flex items-start gap-3">
                   <Clock
                     size={20}
                     className={
-                      service.highlight ? "text-white" : "text-blue-300"
+                      service.highlight
+                        ? "mt-0.5 text-white"
+                        : "mt-0.5 text-blue-300"
                     }
                   />
-                  <span>{service.time}</span>
+
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide opacity-60">
+                      Time
+                    </p>
+
+                    <span>{service.time}</span>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                {/* Location */}
+                <div className="flex items-start gap-3">
                   <MapPin
                     size={20}
                     className={
-                      service.highlight ? "text-white" : "text-blue-300"
+                      service.highlight
+                        ? "mt-0.5 text-white"
+                        : "mt-0.5 text-blue-300"
                     }
                   />
-                  <span>{service.location}</span>
+
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide opacity-60">
+                      Location
+                    </p>
+
+                    <span>{service.location}</span>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                {/* Church */}
+                <div className="flex items-start gap-3">
                   <CalendarDays
                     size={20}
                     className={
-                      service.highlight ? "text-white" : "text-blue-300"
+                      service.highlight
+                        ? "mt-0.5 text-white"
+                        : "mt-0.5 text-blue-300"
                     }
                   />
-                  <span>{settings?.churchName}</span>
+
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide opacity-60">
+                      Church
+                    </p>
+
+                    <span>
+                      {settings?.churchName ||
+                        "Rock of Salvation Worldwide Ministry"}
+                    </span>
+                  </div>
                 </div>
               </div>
 
+              {/* Platforms */}
               <div className="mt-8 flex flex-wrap gap-3">
                 {service.facebook && (
-                  <span className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white">
-                    <FaFacebookF size={16} />
+                  <a
+                    href={settings?.facebook || "#"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-500"
+                  >
+                    <FaFacebook size={16} />
                     Facebook Live
-                  </span>
+                  </a>
+                )}
+
+                {service.youtube && (
+                  <a
+                    href={settings?.youtube || "#"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-500"
+                  >
+                    <FaYoutube size={16} />
+                    YouTube
+                  </a>
                 )}
 
                 {service.tiktok && (
-                  <span className="inline-flex items-center gap-2 rounded-full bg-black px-4 py-2 text-sm font-medium text-white">
+                  <a
+                    href={settings?.tiktok || "#"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-black px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800"
+                  >
                     <Music2 size={16} />
                     TikTok Live
-                  </span>
+                  </a>
                 )}
 
                 {!service.stream && (
@@ -199,6 +318,7 @@ const LiveSchedule = () => {
             </motion.div>
           ))}
         </div>
+
         {/* Bottom CTA */}
         <motion.div
           initial={{ opacity: 0, y: 35 }}
@@ -217,28 +337,66 @@ const LiveSchedule = () => {
             teaching, heartfelt prayer, and genuine fellowship.
           </p>
 
+          {/* Social Buttons */}
           <div className="mt-10 flex flex-wrap items-center justify-center gap-5">
-            <a
-              href={settings?.facebook || "#"}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full bg-white px-8 py-4 font-semibold text-blue-700 shadow-lg transition duration-300 hover:-translate-y-1 hover:bg-slate-100"
-            >
-              Watch on Facebook
-            </a>
+            {settings?.facebook && (
+              <a
+                href={settings.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 font-semibold text-blue-700 shadow-lg transition duration-300 hover:-translate-y-1 hover:bg-slate-100"
+              >
+                <FaFacebook size={19} />
+                Watch on Facebook
+              </a>
+            )}
 
-            <a
-              href={settings?.tiktok || "#"}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full border border-white px-8 py-4 font-semibold text-white transition duration-300 hover:bg-white hover:text-blue-700"
-            >
-              Watch on TikTok
-            </a>
+            {settings?.youtube && (
+              <a
+                href={settings.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-red-600 px-8 py-4 font-semibold text-white shadow-lg transition duration-300 hover:-translate-y-1 hover:bg-red-500"
+              >
+                <FaYoutube size={19} />
+                Watch on YouTube
+              </a>
+            )}
+
+            {settings?.tiktok && (
+              <a
+                href={settings.tiktok}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-white px-8 py-4 font-semibold text-white transition duration-300 hover:bg-white hover:text-blue-700"
+              >
+                <Music2 size={19} />
+                Watch on TikTok
+              </a>
+            )}
           </div>
 
+          {/* Share Button */}
+          <div className="mt-8 flex justify-center">
+            <button
+              type="button"
+              onClick={handleShare}
+              className="rounded-full border border-white/40 bg-white/10 px-8 py-4 font-semibold text-white backdrop-blur transition hover:-translate-y-1 hover:bg-white hover:text-blue-700"
+            >
+              Share Our Schedule
+            </button>
+          </div>
+
+          {/* Church */}
           <div className="mt-10 border-t border-white/20 pt-8">
-            <p className="text-base text-blue-100">📍 {settings?.churchName}</p>
+            <p className="text-base text-blue-100">
+              📍{" "}
+              {settings?.churchName || "Rock of Salvation Worldwide Ministry"}
+            </p>
+
+            {settings?.address && (
+              <p className="mt-2 text-sm text-blue-200">{settings.address}</p>
+            )}
 
             <p className="mt-2 text-sm text-blue-200">
               Come expecting an encounter with God.
