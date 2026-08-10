@@ -19,6 +19,7 @@ import ResetPassword from "./ResetPassword";
 import ForgotPassword from "./ForgotPassword";
 import ChangePassword from "./ChangePassword";
 import AdminTestimonies from "./AdminTestimonies";
+import AdminBranches from "./AdminBranches";
 
 const AdminRoutes = () => {
   return (
@@ -49,6 +50,7 @@ const AdminRoutes = () => {
         <Route path="giving" element={<Giving />} />
         <Route path="contacts" element={<Contacts />} />
         <Route path="settings" element={<Settings />} />
+        <Route path="branches" element={<AdminBranches />} />
       </Route>
 
       {/* Unknown admin routes */}

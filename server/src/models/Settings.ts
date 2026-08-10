@@ -1,50 +1,43 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface ISettings extends Document {
-  // Church Information
+  // ==========================================
+  // CHURCH INFORMATION
+  // ==========================================
   churchName: string;
   shortName?: string;
   motto?: string;
   about?: string;
+
+  // ==========================================
+  // BRANDING
+  // ==========================================
   logo?: string;
   favicon?: string;
   heroImage?: string;
   welcomeMessage?: string;
   vision?: string;
   mission?: string;
-   createdAt: Date;
-  updatedAt: Date;
 
-  // Contact
+  // ==========================================
+  // CONTACT INFORMATION
+  // ==========================================
   phone?: string;
   whatsapp?: string;
   email?: string;
   address?: string;
   mapLink?: string;
 
-  // Pastor
+  // ==========================================
+  // PASTOR
+  // ==========================================
   pastorName?: string;
   pastorTitle?: string;
   pastorBio?: string;
 
-  // Service Schedule
-  sundayService?: string;
-  midweekService?: string;
-  prayerMeeting?: string;
-  bibleStudy?: string;
-
-  yearsOfMinistry?: number;
-  weeklyServices?: number;
-  totalMinistries?: number;
-  livesImpacted?: number;
-
-  // Social Media
-  facebook?: string;
-  instagram?: string;
-  youtube?: string;
-  tiktok?: string;
-  twitter?: string;
-
+  // ==========================================
+  // NEXT SERVICE
+  // ==========================================
   nextServiceTitle?: string;
   nextServiceTheme?: string;
   nextServicePreacher?: string;
@@ -53,65 +46,138 @@ export interface ISettings extends Document {
   nextServiceTime?: string;
   nextServiceCountdown?: string;
 
-  // Giving
+  // ==========================================
+  // SERVICE SCHEDULE
+  // ==========================================
+  //
+  sundayService?: string;
+  mondayService?: string;
+  wednesdayService?: string;
+  thursdayService?: string;
+  fridayService?: string;
+  victoryNight?: string;
+  midweekService?: string;
+  prayerMeeting?: string;
+  bibleStudy?: string;
+
+  // ==========================================
+  // STATISTICS
+  // ==========================================
+  yearsOfMinistry?: number;
+  weeklyServices?: number;
+  totalMinistries?: number;
+  livesImpacted?: number;
+
+  // ==========================================
+  // SOCIAL MEDIA
+  // ==========================================
+  facebook?: string;
+  instagram?: string;
+  youtube?: string;
+  tiktok?: string;
+  twitter?: string;
+
+  // ==========================================
+  // GIVING
+  // ==========================================
   givingEmail?: string;
   givingPhone?: string;
 
-  // Livestream
+  // ==========================================
+  // LIVESTREAM
+  // ==========================================
+  livestreamLive?: boolean;
+  livestreamTitle?: string;
   livestreamYoutube?: string;
+  livestreamYoutubeChannel?: string;
   livestreamFacebook?: string;
   livestreamZoom?: string;
+  livestreamServiceTime?: string;
+  livestreamDescription?: string;
 
+  // ==========================================
   // SEO
+  // ==========================================
   seoTitle?: string;
   seoDescription?: string;
   seoKeywords?: string;
 
-  // Footer
+  // ==========================================
+  // FOOTER
+  // ==========================================
   footerText?: string;
+
+  // ==========================================
+  // TIMESTAMPS
+  // ==========================================
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 const settingsSchema = new Schema<ISettings>(
   {
-    // Church Information
+    // ==========================================
+    // CHURCH INFORMATION
+    // ==========================================
+
     churchName: {
       type: String,
       default: "",
     },
+
     shortName: {
       type: String,
       default: "",
     },
+
     motto: {
       type: String,
       default: "",
     },
+
     about: {
       type: String,
       default: "",
     },
+
+    // ==========================================
+    // BRANDING
+    // ==========================================
+
     logo: {
       type: String,
       default: "",
     },
+
     favicon: {
       type: String,
       default: "",
     },
+
     heroImage: {
       type: String,
       default: "",
     },
+
     welcomeMessage: {
       type: String,
       default: "",
     },
+
     vision: {
       type: String,
       default: "",
     },
 
-    // Next Service
+    mission: {
+      type: String,
+      default: "",
+    },
+
+    // ==========================================
+    // NEXT SERVICE
+    // ==========================================
+
     nextServiceTitle: {
       type: String,
       default: "",
@@ -146,66 +212,108 @@ const settingsSchema = new Schema<ISettings>(
       type: String,
       default: "",
     },
-    mission: {
-      type: String,
-      default: "",
-    },
 
-    // Contact
+    // ==========================================
+    // CONTACT INFORMATION
+    // ==========================================
+
     phone: {
       type: String,
       default: "",
     },
+
     whatsapp: {
       type: String,
       default: "",
     },
+
     email: {
       type: String,
       default: "",
     },
+
     address: {
       type: String,
       default: "",
     },
+
     mapLink: {
       type: String,
       default: "",
     },
 
-    // Pastor
+    // ==========================================
+    // PASTOR
+    // ==========================================
+
     pastorName: {
       type: String,
       default: "",
     },
+
     pastorTitle: {
       type: String,
       default: "",
     },
+
     pastorBio: {
       type: String,
       default: "",
     },
 
+    // ==========================================
+    // SERVICE SCHEDULE
+    // ==========================================
     // Service Schedule
     sundayService: {
       type: String,
       default: "",
     },
+
+    mondayService: {
+      type: String,
+      default: "",
+    },
+
+    wednesdayService: {
+      type: String,
+      default: "",
+    },
+
+    thursdayService: {
+      type: String,
+      default: "",
+    },
+
+    fridayService: {
+      type: String,
+      default: "",
+    },
+
+    victoryNight: {
+      type: String,
+      default: "",
+    },
+
     midweekService: {
       type: String,
       default: "",
     },
+
     prayerMeeting: {
       type: String,
       default: "",
     },
+
     bibleStudy: {
       type: String,
       default: "",
     },
 
-    // Statistics
+    // ==========================================
+    // STATISTICS
+    // ==========================================
+
     yearsOfMinistry: {
       type: Number,
       default: 0,
@@ -226,67 +334,153 @@ const settingsSchema = new Schema<ISettings>(
       default: 0,
     },
 
-    // Social Media
+    // ==========================================
+    // SOCIAL MEDIA
+    // ==========================================
+
     facebook: {
       type: String,
       default: "",
     },
+
     instagram: {
       type: String,
       default: "",
     },
+
     youtube: {
       type: String,
       default: "",
     },
+
     tiktok: {
       type: String,
       default: "",
     },
+
     twitter: {
       type: String,
       default: "",
     },
 
-    // Giving
+    // ==========================================
+    // GIVING
+    // ==========================================
+
     givingEmail: {
       type: String,
       default: "",
     },
+
     givingPhone: {
       type: String,
       default: "",
     },
 
-    // Livestream
+    // ==========================================
+    // LIVESTREAM
+    // ==========================================
+
+    /**
+     * Controls whether the church is currently broadcasting.
+     *
+     * true  = LIVE
+     * false = OFFLINE
+     */
+    livestreamLive: {
+      type: Boolean,
+      default: false,
+    },
+
+    /**
+     * Main title displayed on the livestream section.
+     */
+    livestreamTitle: {
+      type: String,
+      default: "Join Our Live Broadcast",
+    },
+
+    /**
+     * YouTube live video URL.
+     *
+     * Example:
+     * https://www.youtube.com/watch?v=XXXXXXXXXXX
+     *
+     * or:
+     * https://www.youtube.com/embed/XXXXXXXXXXX
+     */
     livestreamYoutube: {
       type: String,
       default: "",
     },
+
+    /**
+     * Church YouTube channel URL.
+     */
+    livestreamYoutubeChannel: {
+      type: String,
+      default: "",
+    },
+
+    /**
+     * Facebook page or Facebook Live URL.
+     */
     livestreamFacebook: {
       type: String,
       default: "",
     },
+
+    /**
+     * Zoom meeting URL, if applicable.
+     */
     livestreamZoom: {
       type: String,
       default: "",
     },
 
+    /**
+     * Text displayed as the service time.
+     *
+     * Example:
+     * "Sundays • 8:00 AM"
+     */
+    livestreamServiceTime: {
+      type: String,
+      default: "Sundays • 8:00 AM",
+    },
+
+    /**
+     * Description displayed under the livestream title.
+     */
+    livestreamDescription: {
+      type: String,
+      default:
+        "Worship with us from anywhere in the world. Experience powerful praise, inspiring messages, and heartfelt prayer live.",
+    },
+
+    // ==========================================
     // SEO
+    // ==========================================
+
     seoTitle: {
       type: String,
       default: "",
     },
+
     seoDescription: {
       type: String,
       default: "",
     },
+
     seoKeywords: {
       type: String,
       default: "",
     },
 
-    // Footer
+    // ==========================================
+    // FOOTER
+    // ==========================================
+
     footerText: {
       type: String,
       default: "",

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 
 import Hero from "../components/Hero";
 import NextService from "../components/NextService";
@@ -13,6 +14,7 @@ import Events from "../components/Events";
 import Sermons from "../components/Sermons";
 import Testimonies from "./Testimonies";
 import Gallery from "./Gallery";
+import BranchesPreview from "../components/BranchesPreview";
 
 import PageTransition from "../components/PageTransition";
 import FadeIn from "../components/FadeIn";
@@ -20,9 +22,9 @@ import ScaleIn from "../components/ScaleIn";
 import SlideLeft from "../components/SlideLeft";
 import SlideRight from "../components/SlideRight";
 import StaggerContainer from "../components/StaggerContainer";
-import { motion } from "framer-motion";
 
 import { getPastor, type Pastor } from "../services/pastor.service";
+import SEO from "../components/SEO";
 
 const Home = () => {
   const [pastor, setPastor] = useState<Pastor | null>(null);
@@ -41,73 +43,133 @@ const Home = () => {
   }, []);
 
   return (
-    <PageTransition>
-      {/* Hero */}
-      <ScaleIn>
-        <Hero />
-      </ScaleIn>
-      <motion.div
-        initial={{ opacity: 0, y: 25 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1.5 }}
-      >
-        {/* Next Service */}
-        <FadeIn delay={0.1}>
+    <>
+      {/* ================================
+          HOME PAGE SEO
+      ================================= */}
+
+      <SEO
+        title="Home"
+        description="Welcome to Rock of Salvation Worldwide Ministry. Join us for worship, prayer, fellowship, and spiritual growth as we spread the Gospel and build lives."
+        url="/"
+      />
+
+      <PageTransition>
+        {/* ================================
+            HERO
+        ================================= */}
+
+        <motion.div
+          initial={{ opacity: 0, y: 25 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1.5 }}
+        >
+          <Hero />
+        </motion.div>
+
+        {/* ================================
+            NEXT SERVICE
+        ================================= */}
+
+        <FadeIn>
           <NextService />
         </FadeIn>
 
-        {/* Pastor Welcome */}
+        {/* ================================
+            PASTOR WELCOME
+        ================================= */}
+
         <SlideRight>{pastor && <PastorWelcome pastor={pastor} />}</SlideRight>
 
-        {/* Live Service */}
+        {/* ================================
+            LIVE SERVICE
+        ================================= */}
+
         <FadeIn delay={0.2}>
           <LiveService />
         </FadeIn>
 
-        {/* About */}
+        {/* ================================
+            ABOUT
+        ================================= */}
+
         <SlideLeft>
           <AboutPreview />
         </SlideLeft>
 
-        {/* Statistics */}
+        {/* ================================
+            STATISTICS
+        ================================= */}
+
         <ScaleIn>
           <Statistics />
         </ScaleIn>
 
-        {/* Programs */}
+        {/* ================================
+            PROGRAMS
+        ================================= */}
+
         <StaggerContainer>
           <Programs />
         </StaggerContainer>
 
-        {/* Features */}
+        {/* ================================
+            FEATURES
+        ================================= */}
+
         <SlideLeft>
           <Features />
         </SlideLeft>
 
-        {/* Ministries */}
+        {/* ================================
+            MINISTRIES
+        ================================= */}
+
         <SlideRight>
           <Ministries />
         </SlideRight>
 
-        {/* Events */}
+        {/* ================================
+            BRANCHES
+        ================================= */}
+
+        <SlideRight>
+          <BranchesPreview />
+        </SlideRight>
+
+        {/* ================================
+            EVENTS
+        ================================= */}
+
         <FadeIn delay={0.3}>
           <Events />
         </FadeIn>
 
-        {/* Sermons */}
+        {/* ================================
+            SERMONS
+        ================================= */}
+
         <ScaleIn>
           <Sermons />
         </ScaleIn>
-  <ScaleIn>
-        <Testimonies />
-         </ScaleIn>
 
-        {/* Gallery */}
+        {/* ================================
+            TESTIMONIES
+        ================================= */}
+
+        <ScaleIn>
+          <Testimonies />
+        </ScaleIn>
+
+        {/* ================================
+            GALLERY
+        ================================= */}
+
         <SlideLeft>
           <Gallery />
         </SlideLeft>
-      </motion.div>
-    </PageTransition>
+      </PageTransition>
+    </>
   );
 };
 

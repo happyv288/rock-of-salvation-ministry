@@ -21,6 +21,7 @@ import donationRoutes from "./routes/donation.routes";
 import serviceRoutes from "./routes/service.route";
 import notificationRoutes from "./routes/notification.routes";
 import testimonyRoutes from "./routes/testimony.routes";
+import branchRoutes from "./routes/branch.routes";
 
 const app = express();
 
@@ -48,6 +49,7 @@ app.use("/api/donations", donationRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/testimonies", testimonyRoutes);
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
+app.use("/api/branches", branchRoutes);
 
 app.use(notFound);
 

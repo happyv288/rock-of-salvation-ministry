@@ -11,15 +11,22 @@ import {
 
 import PageHeader from "../components/PageHeader";
 import { churchInfo } from "../data/church";
+import SEO from "../components/SEO";
 
 const About = () => {
   return (
-    <motion.main
-      initial={{ opacity: 0, y: 40 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8 }}
-      className="bg-slate-50"
-    >
+    <>
+      <SEO
+        title="About Us"
+        description="Learn more about Rock of Salvation Worldwide Ministry, our mission, vision, and core values."
+        url="/about"
+      />
+      <motion.main
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+        className="bg-slate-50"
+      >
       <PageHeader
         title="About Our Church"
         subtitle="Learn more about who we are, our mission, our vision and the calling God has placed upon this ministry."
@@ -228,6 +235,7 @@ const About = () => {
         </div>
       </section>
     </motion.main>
+    </>
   );
 };
 

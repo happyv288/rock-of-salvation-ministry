@@ -11,6 +11,7 @@ import {
   UserRound,
   HandCoins,
   MessageSquareQuote,
+  Building2,
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 
@@ -45,6 +46,12 @@ const menu = [
     name: "Next Service",
     icon: CalendarDays,
     path: "/admin/next-service",
+  },
+
+  {
+    name: "Branches",
+    path: "/admin/branches",
+    icon: Building2,
   },
   { name: "Settings", icon: Settings, path: "/admin/settings" },
 ];

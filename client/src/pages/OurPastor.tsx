@@ -10,6 +10,7 @@ import PastorCTA from "../components/PastorCTA";
 import PageHeader from "../components/PageHeader";
 
 import { getPastor, type Pastor } from "../services/pastor.service";
+import SEO from "../components/SEO";
 
 const OurPastor = () => {
   const [pastor, setPastor] = useState<Pastor | null>(null);
@@ -80,27 +81,34 @@ const OurPastor = () => {
   }
 
   return (
-    <motion.main
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.7 }}
-      className="bg-slate-50"
-    >
-      <PageHeader
-        title="Meet Our Pastor"
-        subtitle="A servant of God committed to preaching the Gospel, building lives and leading people into a deeper relationship with Jesus Christ."
+    <>
+      <SEO
+        title="Our Pastor"
+        description="Learn more about our pastor and his ministry at Rock of Salvation Worldwide Ministry."
+        url="/pastor"
       />
+      <motion.main
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.7 }}
+        className="bg-slate-50"
+      >
+        <PageHeader
+          title="Meet Our Pastor"
+          subtitle="A servant of God committed to preaching the Gospel, building lives and leading people into a deeper relationship with Jesus Christ."
+        />
 
-      <PastorHero pastor={pastor} />
+        <PastorHero pastor={pastor} />
 
-      <PastorBiography pastor={pastor} />
+        <PastorBiography pastor={pastor} />
 
-      <PastorTimeline pastor={pastor} />
+        <PastorTimeline pastor={pastor} />
 
-      <PastorQuote pastor={pastor} />
+        <PastorQuote pastor={pastor} />
 
-      <PastorCTA />
-    </motion.main>
+        <PastorCTA />
+      </motion.main>
+    </>
   );
 };
 

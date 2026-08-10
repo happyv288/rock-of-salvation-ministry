@@ -61,9 +61,7 @@ const SermonDetails = () => {
         <div className="text-center">
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-blue-700" />
 
-          <h2 className="mt-4 text-xl font-semibold">
-            Loading sermon...
-          </h2>
+          <h2 className="mt-4 text-xl font-semibold">Loading sermon...</h2>
         </div>
       </div>
     );
@@ -72,9 +70,7 @@ const SermonDetails = () => {
   if (!sermon) {
     return (
       <div className="mx-auto max-w-5xl px-6 py-24 text-center">
-        <h1 className="text-4xl font-bold text-slate-900">
-          Sermon Not Found
-        </h1>
+        <h1 className="text-4xl font-bold text-slate-900">Sermon Not Found</h1>
 
         <p className="mt-4 text-slate-600">
           The sermon you are looking for could not be found.
@@ -138,11 +134,7 @@ const SermonDetails = () => {
               <div className="flex items-center gap-2">
                 <Calendar size={18} />
 
-                <span>
-                  {new Date(
-                    sermon.sermonDate,
-                  ).toLocaleDateString()}
-                </span>
+                <span>{new Date(sermon.sermonDate).toLocaleDateString()}</span>
               </div>
             </div>
           </div>

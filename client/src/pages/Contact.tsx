@@ -18,6 +18,7 @@ import toast from "react-hot-toast";
 
 import { useSettings } from "../context/SettingsContext";
 import api from "../api/axois";
+import SEO from "../components/SEO";
 
 const Contact = () => {
   const { settings } = useSettings();
@@ -91,6 +92,12 @@ const Contact = () => {
   ];
 
   return (
+       <>
+          <SEO
+      title="Contact Us"
+      description="Get in touch with Rock of Salvation Worldwide Ministry. We'd love to hear from you."
+      url="/contact"
+    />
     <motion.main
       initial={{ opacity: 0, y: 35 }}
       animate={{ opacity: 1, y: 0 }}
@@ -305,6 +312,7 @@ const Contact = () => {
         </div>
       </div>
     </motion.main>
+    </>
   );
 };
 

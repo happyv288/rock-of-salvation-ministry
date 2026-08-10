@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin/
+Disallow: /give/paystack
+Disallow: /give/flutterwave
+Disallow: /give/bank-transfer
+Disallow: /give/ussd
+
+Sitemap: https://rock-of-salvation-ministry-ovzg.vercel.app/sitemap.xml

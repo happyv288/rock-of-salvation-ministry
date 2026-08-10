@@ -16,6 +16,7 @@ import {
   Mail,
   UserRound,
   ChevronDown,
+  Building2,
 } from "lucide-react";
 import { FaFacebookF, FaInstagram, FaTiktok, FaYoutube } from "react-icons/fa6";
 
@@ -73,6 +74,7 @@ const Navbar = () => {
       label: "About",
       icon: Info,
     },
+   
     {
       to: "/ministries",
       label: "Ministries",
@@ -91,6 +93,16 @@ const Navbar = () => {
   ];
 
   const moreLinks = [
+    {
+      to: "/programs",
+      label: "Programs",
+      icon: BookOpen,
+    },
+    {
+      to: "/branches",
+      label: "Branches",
+      icon: Building2,
+    },
     {
       to: "/live",
       label: "Live",
