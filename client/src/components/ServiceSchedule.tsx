@@ -28,7 +28,7 @@ const services = [
     day: "Thursday",
     title: "Bible Study",
     time: "6:00 PM - 8:00 PM",
-    location: "Prayer Hall",
+    location: "Church Auditorium",
     highlight: false,
   },
   {

@@ -28,10 +28,7 @@ const SEO = ({
       <title>{pageTitle}</title>
 
       <meta name="description" content={description} />
-      <meta
-        name="google-site-verification"
-        content="Xoj8l3chIUV0ucH5rWPDkc1f4qTGXIy2_AgdmVTJ39M"
-      />
+    
 
       <meta name="robots" content="index, follow" />
 
